@@ -50,6 +50,10 @@ cambiar src/common.rs 'pub fn load_custom_client() {' 'pub fn load_custom_client
             .write()
             .unwrap()
             .insert("theme".to_owned(), "dark".to_owned());
+        config::DEFAULT_LOCAL_SETTINGS
+            .write()
+            .unwrap()
+            .insert("lang".to_owned(), "es".to_owned());
         config::BUILTIN_SETTINGS
             .write()
             .unwrap()
@@ -65,11 +69,50 @@ cambiar flutter/lib/desktop/pages/desktop_home_page.dart \
               image: AssetImage('assets/mw_fondo.png'), fit: BoxFit.cover),
         ),"
 
-# 3a. Textos de la pantalla principal en español, sin importar el idioma de Windows.
+# 3a. Textos propios, bilingües. La app abre en español (ver paso 2) y se puede cambiar a
+#     inglés en Ajustes > Idioma; los demás idiomas usan el texto en inglés.
 inicio=flutter/lib/desktop/pages/desktop_home_page.dart
-cambiar "$inicio" 'translate("Your Desktop"),' "'Acceso Remoto Seguro',"
-cambiar "$inicio" 'translate("desk_tip"),' \
-  "'Nuestro equipo de soporte podrá conectarse a tu equipo con este ID y la contraseña de un solo uso.',"
+#     Junto al título va un botón para cambiar de idioma (English / Español).
+cambiar "$inicio" '                  child: Text(
+                    translate("Your Desktop"),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),' '                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          translate("mw_titulo"),
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          final idioma =
+                              bind.mainGetLocalOption(key: kCommConfKeyLang) == "en"
+                                  ? "es"
+                                  : "en";
+                          await bind.mainSetLocalOption(
+                              key: kCommConfKeyLang, value: idioma);
+                          reloadAllWindows();
+                          bind.mainChangeLanguage(lang: idioma);
+                        },
+                        child: Text(
+                          bind.mainGetLocalOption(key: kCommConfKeyLang) == "en"
+                              ? "Español"
+                              : "English",
+                          style: const TextStyle(color: Color(0xFF25D366)),
+                        ),
+                      ),
+                    ],
+                  ),'
+cambiar "$inicio" 'translate("desk_tip"),' 'translate("mw_desk_tip"),'
+cambiar src/lang/es.rs '        ("Your Desktop", "Tu escritorio"),' '        ("mw_titulo", "Acceso Remoto Seguro"),
+        ("mw_desk_tip", "Nuestro equipo de soporte podrá conectarse a tu equipo con este ID y la contraseña de un solo uso."),
+        ("mw_aviso", "Versión modificada y distribuida por Mexican Webmaster LLC.\nCódigo fuente: github.com/mexicanwebmasters/mw-soporte-cliente"),
+        ("Your Desktop", "Tu escritorio"),'
+cambiar src/lang/en.rs '        ("desk_tip", "Your desktop can be accessed with this ID and password."),' '        ("mw_titulo", "Secure Remote Access"),
+        ("mw_desk_tip", "Our support team will be able to connect to your computer with this ID and the one-time password."),
+        ("mw_aviso", "Modified version distributed by Mexican Webmaster LLC.\nSource code: github.com/mexicanwebmasters/mw-soporte-cliente"),
+        ("desk_tip", "Your desktop can be accessed with this ID and password."),'
 
 # 3b. "Acerca de": enlaces a nuestro sitio, colores de la marca y aviso de distribución.
 #     Se conservan el copyright de RustDesk y el texto de la licencia (lo pide la AGPL).
@@ -81,7 +124,7 @@ cambiar "$acerca" "launchUrlString('https://rustdesk.com');" \
 cambiar "$acerca" 'decoration: const BoxDecoration(color: Color(0xFF2c8cff)),' \
                   'decoration: const BoxDecoration(color: Color(0xFF14532D)),'
 cambiar "$acerca" "                            translate('Slogan_tip')," \
-"                            'Versión modificada y distribuida por Mexican Webmaster LLC.\\nCódigo fuente: github.com/mexicanwebmasters/mw-soporte-cliente',"
+"                            translate('mw_aviso'),"
 
 # 4. Logo, ícono y fondo.
 cp mw/assets/logo.png      flutter/assets/logo.png
