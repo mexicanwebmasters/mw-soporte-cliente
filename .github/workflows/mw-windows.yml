@@ -22,6 +22,18 @@ jobs:
   build-windows:
     needs: [generate-bridge]
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - modo: cliente
+            exe: MexicanWebmasters.exe
+            salida: Soporte-MexicanWebmasters.exe
+            artefacto: soporte-mexicanwebmasters-windows-x64
+          - modo: tecnico
+            exe: MWTecnico.exe
+            salida: MW-Tecnico.exe
+            artefacto: mw-tecnico-windows-x64
     steps:
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -31,6 +43,8 @@ jobs:
 
       - name: Aplicar marca Mexican Webmasters
         shell: bash
+        env:
+          MW_MODO: ${{ matrix.modo }}
         run: bash mw/aplicar-marca.sh
 
       - name: Restore bridge files
@@ -100,7 +114,7 @@ jobs:
         run: |
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
           mv ./flutter/build/windows/x64/runner/Release ./rustdesk
-          Rename-Item ./rustdesk/rustdesk.exe MexicanWebmasters.exe
+          Rename-Item ./rustdesk/rustdesk.exe ${{ matrix.exe }}
           Invoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip -OutFile usbmmidd_v2.zip
           if ((Get-FileHash usbmmidd_v2.zip -Algorithm SHA256).Hash -ne '629b51e9944762bae73948171c65d09a79595cf4c771a82ebc003fbba5b24f51') { throw 'usbmmidd_v2.zip: SHA-256 mismatch' }
           Expand-Archive usbmmidd_v2.zip -DestinationPath .
@@ -121,14 +135,14 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/MexicanWebmasters.exe
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/${{ matrix.exe }}
           popd
           mkdir -p ./salida
-          mv ./target/release/rustdesk-portable-packer.exe ./salida/Soporte-MexicanWebmasters.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./salida/${{ matrix.salida }}
 
       - name: Upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: soporte-mexicanwebmasters-windows-x64
+          name: ${{ matrix.artefacto }}
           path: ./salida
           if-no-files-found: error

@@ -1,13 +1,25 @@
 #!/bin/bash
 # Aplica la marca de Mexican Webmasters sobre el código de RustDesk.
 # Se corre desde la raíz del repositorio, con el submódulo libs/hbb_common ya descargado:
-#   bash mw/aplicar-marca.sh
+#   bash mw/aplicar-marca.sh                  (cliente: solo recibe soporte)
+#   MW_MODO=tecnico bash mw/aplicar-marca.sh  (técnico: también se conecta a otras PCs)
 # Solo usa datos públicos: la IP del servidor y su llave PÚBLICA.
 set -euo pipefail
 
 SERVIDOR="${MW_SERVIDOR:-34.3.108.102}"
 LLAVE="${MW_LLAVE:-V2v68Jf1P4BFmiAf548T534twhA1Wk+OUuYgzcczPuU=}"
-NOMBRE="${MW_NOMBRE:-MexicanWebmasters}"
+MODO="${MW_MODO:-cliente}"
+case "$MODO" in
+  cliente)
+    NOMBRE_BASE=MexicanWebmasters
+    SOLO_RECIBIR='
+        duras.insert("conn-type".to_owned(), "incoming".to_owned());' ;;
+  tecnico)
+    NOMBRE_BASE=MWTecnico
+    SOLO_RECIBIR='' ;;
+  *) echo "MW_MODO debe ser cliente o tecnico" >&2; exit 1 ;;
+esac
+NOMBRE="${MW_NOMBRE:-$NOMBRE_BASE}"
 
 cambiar() { # archivo, texto viejo, texto nuevo (literal, debe existir una vez)
   RUTA="$1" VIEJO="$2" NUEVO="$3" perl -e '
@@ -28,12 +40,11 @@ cambiar "$cfg" 'pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGq
                "pub const RS_PUB_KEY: &str = \"$LLAVE\";"
 cambiar "$cfg" 'RwLock::new("RustDesk".to_owned());' "RwLock::new(\"$NOMBRE\".to_owned());"
 
-# 2. Modo "solo recibir", sin botón de instalar, tema oscuro fijo y sin la línea "Powered by".
-#    El aviso de copyright y licencia (AGPL) se conserva en la ventana "Acerca de".
+# 2. Modo "solo recibir" (solo el cliente), sin botón de instalar, tema oscuro fijo y sin la
+#    línea "Powered by". El aviso de copyright y licencia (AGPL) se conserva en "Acerca de".
 cambiar src/common.rs 'pub fn load_custom_client() {' 'pub fn load_custom_client() {
     {
-        let mut duras = config::HARD_SETTINGS.write().unwrap();
-        duras.insert("conn-type".to_owned(), "incoming".to_owned());
+        let mut duras = config::HARD_SETTINGS.write().unwrap();'"$SOLO_RECIBIR"'
         duras.insert("disable-installation".to_owned(), "Y".to_owned());
         config::OVERWRITE_LOCAL_SETTINGS
             .write()
@@ -63,4 +74,4 @@ cp mw/assets/app_icon.ico  res/icon.ico
 cp mw/assets/tray-icon.ico res/tray-icon.ico
 cp mw/assets/icon.png      res/icon.png
 
-echo "Marca aplicada: $NOMBRE -> $SERVIDOR"
+echo "Marca aplicada ($MODO): $NOMBRE -> $SERVIDOR"
