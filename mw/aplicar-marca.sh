@@ -27,9 +27,12 @@ cambiar() { # archivo, texto viejo, texto nuevo (literal, debe existir una vez)
   RUTA="$1" VIEJO="$2" NUEVO="$3" perl -e '
     my ($r, $v, $n) = @ENV{qw(RUTA VIEJO NUEVO)};
     open(my $f, "<:raw", $r) or die "$r: $!"; local $/; my $t = <$f>; close $f;
-    my $c = () = $t =~ /\Q$v\E/g;
+    # En Windows (CI) los archivos pueden venir con fin de línea CRLF: se aceptan ambos.
+    my $patron = join("\r?\n", map { quotemeta } split(/\n/, $v, -1));
+    if ($t =~ /\r\n/) { $n =~ s/\r?\n/\r\n/g; }
+    my $c = () = $t =~ /$patron/g;
     die "$r: se esperaba 1 coincidencia de [$v] y hay $c\n" if $c != 1;
-    $t =~ s/\Q$v\E/$n/;
+    $t =~ s/$patron/$n/;
     open($f, ">:raw", $r) or die "$r: $!"; print $f $t; close $f;
     print "ok  $r\n";'
 }
