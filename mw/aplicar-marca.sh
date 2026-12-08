@@ -11,12 +11,12 @@ LLAVE="${MW_LLAVE:-V2v68Jf1P4BFmiAf548T534twhA1Wk+OUuYgzcczPuU=}"
 MODO="${MW_MODO:-cliente}"
 case "$MODO" in
   cliente)
-    NOMBRE_BASE=MexicanWebmasters
+    NOMBRE_BASE=MWRemoteDesktop
     SOLO_RECIBIR='
         duras.insert("conn-type".to_owned(), "incoming".to_owned());
         duras.insert("disable-installation".to_owned(), "Y".to_owned());' ;;
   tecnico) # se puede instalar como servicio para acceso desatendido, sin límite de equipos
-    NOMBRE_BASE=MWTecnico
+    NOMBRE_BASE=MWRemoteDesktopAdmin
     SOLO_RECIBIR='' ;;
   *) echo "MW_MODO debe ser cliente o tecnico" >&2; exit 1 ;;
 esac
@@ -50,6 +50,20 @@ cambiar "$cfg" 'pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];
 cambiar "$cfg" 'pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";' \
                "pub const RS_PUB_KEY: &str = \"$LLAVE\";"
 cambiar "$cfg" 'RwLock::new("RustDesk".to_owned());' "RwLock::new(\"$NOMBRE\".to_owned());"
+
+# 1b. Nombre visible con espacios ("MW Remote Desktop") en ventana, textos y bandeja.
+#     El nombre interno (APP_NAME) va sin espacios porque Windows lo usa en carpetas y servicios.
+VISIBLE="${MW_VISIBLE:-MW Remote Desktop}"
+cambiar src/lang.rs '                let app_name = crate::get_app_name();' \
+                    "                let app_name = \"$VISIBLE\".to_owned();"
+cambiar flutter/lib/common.dart '  final name = bind.mainGetAppNameSync();' "  final name = '$VISIBLE';"
+cambiar flutter/lib/common.dart '    _appName = bind.mainGetAppNameSync();' "    _appName = '$VISIBLE';"
+cambiar src/tray.rs '                "{} {}",
+                crate::get_app_name(),' "                \"{} {}\",
+                \"$VISIBLE\","
+cambiar src/tray.rs '                "{} - {}\n{}",
+                crate::get_app_name(),' "                \"{} - {}\\n{}\",
+                \"$VISIBLE\","
 
 # 2. Cliente: solo recibir y sin botón de instalar. Los dos: tema oscuro fijo y sin la
 #    línea "Powered by". El aviso de copyright y licencia (AGPL) se conserva en "Acerca de".

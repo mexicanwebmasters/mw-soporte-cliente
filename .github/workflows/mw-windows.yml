@@ -27,13 +27,13 @@ jobs:
       matrix:
         include:
           - modo: cliente
-            exe: MexicanWebmasters.exe
-            salida: Soporte-MexicanWebmasters.exe
-            artefacto: soporte-mexicanwebmasters-windows-x64
+            exe: MWRemoteDesktop.exe
+            salida: MW-Remote-Desktop.exe
+            artefacto: mw-remote-desktop-windows-x64
           - modo: tecnico
-            exe: MWTecnico.exe
-            salida: MW-Tecnico.exe
-            artefacto: mw-tecnico-windows-x64
+            exe: MWRemoteDesktopAdmin.exe
+            salida: MW-Remote-Desktop-Admin.exe
+            artefacto: mw-remote-desktop-admin-windows-x64
     steps:
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
