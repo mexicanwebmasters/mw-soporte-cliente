@@ -28,7 +28,8 @@ cambiar "$cfg" 'pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGq
                "pub const RS_PUB_KEY: &str = \"$LLAVE\";"
 cambiar "$cfg" 'RwLock::new("RustDesk".to_owned());' "RwLock::new(\"$NOMBRE\".to_owned());"
 
-# 2. Modo "solo recibir", sin botón de instalar y con tema oscuro fijo.
+# 2. Modo "solo recibir", sin botón de instalar, tema oscuro fijo y sin la línea "Powered by".
+#    El aviso de copyright y licencia (AGPL) se conserva en la ventana "Acerca de".
 cambiar src/common.rs 'pub fn load_custom_client() {' 'pub fn load_custom_client() {
     {
         let mut duras = config::HARD_SETTINGS.write().unwrap();
@@ -38,6 +39,10 @@ cambiar src/common.rs 'pub fn load_custom_client() {' 'pub fn load_custom_client
             .write()
             .unwrap()
             .insert("theme".to_owned(), "dark".to_owned());
+        config::BUILTIN_SETTINGS
+            .write()
+            .unwrap()
+            .insert("hide-powered-by-me".to_owned(), "Y".to_owned());
     }'
 
 # 3. Fondo con el diseño del sitio en la ventana principal.
