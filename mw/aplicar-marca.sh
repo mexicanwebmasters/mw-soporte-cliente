@@ -36,6 +36,13 @@ cambiar() { # archivo, texto viejo, texto nuevo (literal, debe existir una vez)
     print "ok  $r\n";'
 }
 
+# Igual que cambiar, pero con el texto viejo y el nuevo en mw/parches/<nombre>.viejo y .nuevo
+# (para bloques largos de código con comillas).
+cambiar_f() { # archivo, nombre del parche
+  local dir; dir="$(dirname "$0")/parches"
+  cambiar "$1" "$(cat "$dir/$2.viejo")" "$(cat "$dir/$2.nuevo")"
+}
+
 # 1. Servidor, llave pública y nombre de la app.
 cfg=libs/hbb_common/src/config.rs
 cambiar "$cfg" 'pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];' \
@@ -104,46 +111,17 @@ cambiar "$tema" '    colorScheme: ColorScheme.dark(
 # 3a. Textos propios, bilingües. La app abre en español (ver paso 2) y se puede cambiar a
 #     inglés en Ajustes > Idioma; los demás idiomas usan el texto en inglés.
 inicio=flutter/lib/desktop/pages/desktop_home_page.dart
-#     Junto al título va un botón para cambiar de idioma (English / Español).
-cambiar "$inicio" '                  child: Text(
-                    translate("Your Desktop"),
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),' '                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          translate("mw_titulo"),
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () async {
-                          final idioma =
-                              bind.mainGetLocalOption(key: kCommConfKeyLang) == "en"
-                                  ? "es"
-                                  : "en";
-                          await bind.mainSetLocalOption(
-                              key: kCommConfKeyLang, value: idioma);
-                          reloadAllWindows();
-                          bind.mainChangeLanguage(lang: idioma);
-                        },
-                        child: Text(
-                          bind.mainGetLocalOption(key: kCommConfKeyLang) == "en"
-                              ? "Español"
-                              : "English",
-                          style: const TextStyle(color: Color(0xFF25D366)),
-                        ),
-                      ),
-                    ],
-                  ),'
+#     Título en una sola línea (se ajusta al ancho) y botón "EN"/"ES" en la esquina, frente al logo.
+cambiar_f "$inicio" titulo
+cambiar_f "$inicio" logo
 cambiar "$inicio" 'translate("desk_tip"),' 'translate("mw_desk_tip"),'
 cambiar src/lang/es.rs '        ("Your Desktop", "Tu escritorio"),' '        ("mw_titulo", "Acceso Remoto Seguro"),
         ("mw_desk_tip", "Nuestro equipo de soporte podrá conectarse a tu equipo con este ID y la contraseña de un solo uso."),
-        ("mw_aviso", "Versión modificada y distribuida por Mexican Webmaster LLC.\nCódigo fuente: github.com/mexicanwebmasters/mw-soporte-cliente"),
+        ("mw_aviso", "Distribuido por Mexican Webmaster LLC.\nCódigo fuente: github.com/mexicanwebmasters/mw-soporte-cliente"),
         ("Your Desktop", "Tu escritorio"),'
 cambiar src/lang/en.rs '        ("desk_tip", "Your desktop can be accessed with this ID and password."),' '        ("mw_titulo", "Secure Remote Access"),
         ("mw_desk_tip", "Our support team will be able to connect to your computer with this ID and the one-time password."),
-        ("mw_aviso", "Modified version distributed by Mexican Webmaster LLC.\nSource code: github.com/mexicanwebmasters/mw-soporte-cliente"),
+        ("mw_aviso", "Distributed by Mexican Webmaster LLC.\nSource code: github.com/mexicanwebmasters/mw-soporte-cliente"),
         ("desk_tip", "Your desktop can be accessed with this ID and password."),'
 
 # 3a-bis. Ajustes > Idioma: solo Español e Inglés (sin "Predeterminado" ni los demás idiomas).
@@ -165,8 +143,14 @@ cambiar "$acerca" "launchUrlString('https://rustdesk.com');" \
                   "launchUrlString('https://mexicanwebmasters.com');"
 cambiar "$acerca" 'decoration: const BoxDecoration(color: Color(0xFF2c8cff)),' \
                   'decoration: const BoxDecoration(color: Color(0xFF14532D)),'
-cambiar "$acerca" "                            translate('Slogan_tip')," \
-"                            translate('mw_aviso'),"
+#     Primero "Distribuido por…" y abajo, discreto y en verde, el copyright de RustDesk.
+cambiar_f "$acerca" acerca
+
+# 3c. Aviso de instalar (técnico) corto y claro.
+cambiar src/lang/es.rs '        ("install_tip", "Debido al Control de cuentas de usuario, es posible que RustDesk no funcione correctamente como escritorio remoto. Para evitar este problema, haga clic en el botón de abajo para instalar RustDesk a nivel de sistema."),' \
+  '        ("install_tip", "Instala RustDesk en esta PC para mejor rendimiento y acceso sin interrupciones."),'
+cambiar src/lang/en.rs '        ("install_tip", "Due to UAC, RustDesk can not work properly as the remote side in some cases. To avoid UAC, please click the button below to install RustDesk to the system."),' \
+  '        ("install_tip", "Install RustDesk on this PC for better performance and uninterrupted access."),'
 
 # 4. Logo, ícono y fondo.
 cp mw/assets/logo.png      flutter/assets/logo.png

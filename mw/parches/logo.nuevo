@@ -1,0 +1,43 @@
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: loadLogo(),
+            ),
+          ),
+          SizedBox(
+            width: 34,
+            height: 28,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6)),
+                side: const BorderSide(color: Color(0xFF25D366)),
+                foregroundColor: const Color(0xFF25D366),
+                backgroundColor: Colors.transparent,
+              ),
+              onPressed: () async {
+                final idioma =
+                    bind.mainGetLocalOption(key: kCommConfKeyLang) == "en"
+                        ? "es"
+                        : "en";
+                await bind.mainSetLocalOption(
+                    key: kCommConfKeyLang, value: idioma);
+                reloadAllWindows();
+                bind.mainChangeLanguage(lang: idioma);
+              },
+              child: Text(
+                bind.mainGetLocalOption(key: kCommConfKeyLang) == "en"
+                    ? "ES"
+                    : "EN",
+                style: const TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ).marginOnly(top: 10, right: 10),
+        ],
+      ),
+      buildTip(context),

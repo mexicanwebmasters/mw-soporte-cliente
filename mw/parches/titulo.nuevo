@@ -1,0 +1,6 @@
+                  child: AutoSizeText(
+                    translate("mw_titulo"),
+                    maxLines: 1,
+                    minFontSize: 12,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),

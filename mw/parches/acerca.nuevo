@@ -1,0 +1,11 @@
+                          Text(
+                            translate('mw_aviso'),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white),
+                          ),
+                          Text(
+                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
+                            style: const TextStyle(
+                                color: Color(0xFF2E7D4F), fontSize: 10),
+                          ).marginOnly(top: 14)
