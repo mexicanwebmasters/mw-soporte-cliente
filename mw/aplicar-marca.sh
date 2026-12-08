@@ -13,7 +13,6 @@ case "$MODO" in
   cliente)
     NOMBRE_BASE=MexicanWebmasters
     SOLO_RECIBIR='
-        let mut duras = config::HARD_SETTINGS.write().unwrap();
         duras.insert("conn-type".to_owned(), "incoming".to_owned());
         duras.insert("disable-installation".to_owned(), "Y".to_owned());' ;;
   tecnico) # se puede instalar como servicio para acceso desatendido, sin límite de equipos
@@ -48,7 +47,12 @@ cambiar "$cfg" 'RwLock::new("RustDesk".to_owned());' "RwLock::new(\"$NOMBRE\".to
 # 2. Cliente: solo recibir y sin botón de instalar. Los dos: tema oscuro fijo y sin la
 #    línea "Powered by". El aviso de copyright y licencia (AGPL) se conserva en "Acerca de".
 cambiar src/common.rs 'pub fn load_custom_client() {' 'pub fn load_custom_client() {
-    {'"$SOLO_RECIBIR"'
+    {
+        // Sin cuenta ni login: el programa no tiene servidor de cuentas propio y, sin esto,
+        // el login apuntaría a admin.rustdesk.com.
+        let mut duras = config::HARD_SETTINGS.write().unwrap();
+        duras.insert("disable-account".to_owned(), "Y".to_owned());'"$SOLO_RECIBIR"'
+        drop(duras);
         config::OVERWRITE_LOCAL_SETTINGS
             .write()
             .unwrap()
