@@ -80,6 +80,20 @@ cambiar "flutter/lib/desktop/pages/desktop_home_page.dart" '                  Co
                   Color.fromARGB(255, 244, 114, 124),' '                  Color.fromARGB(255, 20, 83, 45),
                   Color.fromARGB(255, 37, 211, 102),'
 
+# 3. (cont.) Color de acento de toda la app (botones, selección, enlaces) en verde de la marca.
+#    En botones con texto blanco se usa un verde un poco más oscuro para que se lea bien.
+tema=flutter/lib/common.dart
+cambiar "$tema" '  static const Color accent = Color(0xFF0071FF);
+  static const Color accent50 = Color(0x770071FF);
+  static const Color accent80 = Color(0xAA0071FF);' '  static const Color accent = Color(0xFF16A34A);
+  static const Color accent50 = Color(0x7716A34A);
+  static const Color accent80 = Color(0xAA16A34A);'
+cambiar "$tema" '  static const Color idColor = Color(0xFF00B6F0);' '  static const Color idColor = Color(0xFF25D366);'
+cambiar "$tema" '  static const Color button = Color(0xFF2C8CFF);' '  static const Color button = Color(0xFF16A34A);'
+cambiar "$tema" '    colorScheme: ColorScheme.dark(
+      primary: Colors.blue,' '    colorScheme: ColorScheme.dark(
+      primary: MyTheme.accent,'
+
 # 3a. Textos propios, bilingües. La app abre en español (ver paso 2) y se puede cambiar a
 #     inglés en Ajustes > Idioma; los demás idiomas usan el texto en inglés.
 inicio=flutter/lib/desktop/pages/desktop_home_page.dart
