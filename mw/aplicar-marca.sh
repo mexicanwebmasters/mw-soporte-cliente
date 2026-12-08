@@ -175,4 +175,17 @@ cp mw/assets/app_icon.ico  res/icon.ico
 cp mw/assets/tray-icon.ico res/tray-icon.ico
 cp mw/assets/icon.png      res/icon.png
 
+# 5. Android: nombre, íconos e identificador propio (así no choca con la app oficial de RustDesk).
+and=flutter/android/app
+cambiar $and/src/main/AndroidManifest.xml 'android:label="RustDesk"' "android:label=\"$VISIBLE\""
+cambiar $and/src/main/AndroidManifest.xml 'android:label="RustDesk Input"' "android:label=\"$VISIBLE Input\""
+cambiar $and/src/main/res/values/strings.xml '<string name="app_name">RustDesk</string>' "<string name=\"app_name\">$VISIBLE</string>"
+cambiar $and/src/main/res/values/strings.xml 'when RustDesk screen sharing' "when $VISIBLE screen sharing"
+k=$and/src/main/kotlin/com/carriez/flutter_hbb
+cambiar $k/MainService.kt 'const val DEFAULT_NOTIFY_TITLE = "RustDesk"' "const val DEFAULT_NOTIFY_TITLE = \"$VISIBLE\""
+cambiar $k/MainService.kt 'val channelName = "RustDesk Service"' "val channelName = \"$VISIBLE\""
+cambiar $and/build.gradle 'applicationId "com.carriez.flutter_hbb"' 'applicationId "com.mexicanwebmasters.remotedesktop"'
+cambiar $and/src/main/res/values/ic_launcher_background.xml '#ffffff' '#0B0C0F'
+cp -r mw/assets/android/. $and/src/main/res/
+
 echo "Marca aplicada ($MODO): $NOMBRE -> $SERVIDOR"
