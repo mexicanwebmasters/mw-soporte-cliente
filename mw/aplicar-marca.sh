@@ -13,8 +13,10 @@ case "$MODO" in
   cliente)
     NOMBRE_BASE=MexicanWebmasters
     SOLO_RECIBIR='
-        duras.insert("conn-type".to_owned(), "incoming".to_owned());' ;;
-  tecnico)
+        let mut duras = config::HARD_SETTINGS.write().unwrap();
+        duras.insert("conn-type".to_owned(), "incoming".to_owned());
+        duras.insert("disable-installation".to_owned(), "Y".to_owned());' ;;
+  tecnico) # se puede instalar como servicio para acceso desatendido, sin límite de equipos
     NOMBRE_BASE=MWTecnico
     SOLO_RECIBIR='' ;;
   *) echo "MW_MODO debe ser cliente o tecnico" >&2; exit 1 ;;
@@ -40,12 +42,10 @@ cambiar "$cfg" 'pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGq
                "pub const RS_PUB_KEY: &str = \"$LLAVE\";"
 cambiar "$cfg" 'RwLock::new("RustDesk".to_owned());' "RwLock::new(\"$NOMBRE\".to_owned());"
 
-# 2. Modo "solo recibir" (solo el cliente), sin botón de instalar, tema oscuro fijo y sin la
+# 2. Cliente: solo recibir y sin botón de instalar. Los dos: tema oscuro fijo y sin la
 #    línea "Powered by". El aviso de copyright y licencia (AGPL) se conserva en "Acerca de".
 cambiar src/common.rs 'pub fn load_custom_client() {' 'pub fn load_custom_client() {
-    {
-        let mut duras = config::HARD_SETTINGS.write().unwrap();'"$SOLO_RECIBIR"'
-        duras.insert("disable-installation".to_owned(), "Y".to_owned());
+    {'"$SOLO_RECIBIR"'
         config::OVERWRITE_LOCAL_SETTINGS
             .write()
             .unwrap()
