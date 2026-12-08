@@ -1,0 +1,54 @@
+name: pr17455-test
+on:
+  push:
+    branches: [e2e/pr17455-windows]
+    paths: [.github/workflows/test.yml, e2e/**]
+permissions:
+  contents: read
+  actions: read
+env:
+  BUILD_RUN: "48017961172"
+jobs:
+  e2e:
+    name: ${{ matrix.build }} ${{ matrix.case }} ${{ matrix.layout }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { build: master, case: logon, layout: appdata }
+          - { build: base, case: logon, layout: appdata }
+          - { build: head, case: logon, layout: appdata }
+          - { build: master, case: direct, layout: appdata }
+          - { build: head, case: direct, layout: appdata }
+          - { build: head, case: direct, layout: short }
+          - { build: head, case: direct, layout: case }
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: 2667984f69aeb7126284f0a8716281921bea287c
+          path: src
+          sparse-checkout: libs/base/protos
+          persist-credentials: false
+      - name: Download build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh run download "$BUILD_RUN" -R "$GITHUB_REPOSITORY" -n "sciter-x86-${{ matrix.build }}" -D build && ls -la build
+      - name: Protobuf for the probe
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check -q protobuf==5.29.3 grpcio-tools==1.71.0
+          python -m grpc_tools.protoc -I src/libs/base/protos --python_out e2e src/libs/base/protos/message.proto
+      - name: Run
+        shell: powershell
+        run: .\e2e\run.ps1 -Build ${{ matrix.build }} -Case ${{ matrix.case }} -Layout ${{ matrix.layout }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: logs-${{ matrix.build }}-${{ matrix.case }}-${{ matrix.layout }}
+          path: C:\e2e-logs
+          retention-days: 2
