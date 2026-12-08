@@ -1,6 +1,6 @@
 # App Android de Mexican Webmasters (uso interno, para conectarse a clientes desde el celular).
 # Basado en el trabajo build-rustdesk-android de flutter-build.yml (RustDesk 1.5.4), solo arm64
-# (casi todos los celulares actuales), con la marca aplicada por mw/aplicar-marca.sh en modo técnico.
+# (casi todos los celulares actuales), con la marca aplicada por mw/aplicar-marca.sh en modo android (solo se conecta a otras PCs).
 # Firma: si existen los secretos MW_ANDROID_KEYSTORE y MW_ANDROID_KEY_PASS se firma siempre con la
 # misma llave (las actualizaciones se instalan encima); si no, con una llave de prueba temporal.
 name: MW Android
@@ -55,7 +55,7 @@ jobs:
       - name: Aplicar marca Mexican Webmasters
         shell: bash
         env:
-          MW_MODO: tecnico
+          MW_MODO: android
         run: bash mw/aplicar-marca.sh
 
       - name: Install flutter

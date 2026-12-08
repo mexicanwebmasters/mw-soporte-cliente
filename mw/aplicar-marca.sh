@@ -18,7 +18,12 @@ case "$MODO" in
   tecnico) # se puede instalar como servicio para acceso desatendido, sin límite de equipos
     NOMBRE_BASE=MWRemoteDesktopAdmin
     SOLO_RECIBIR='' ;;
-  *) echo "MW_MODO debe ser cliente o tecnico" >&2; exit 1 ;;
+  android) # app del celular de Santiago: solo se conecta a otras PCs (sin compartir la pantalla del
+           # celular, así tampoco sale el aviso de estafa de esa pestaña)
+    NOMBRE_BASE=MWRemoteDesktopAdmin
+    SOLO_RECIBIR='
+        duras.insert("conn-type".to_owned(), "outgoing".to_owned());' ;;
+  *) echo "MW_MODO debe ser cliente, tecnico o android" >&2; exit 1 ;;
 esac
 NOMBRE="${MW_NOMBRE:-$NOMBRE_BASE}"
 
@@ -58,6 +63,7 @@ cambiar src/lang.rs '                let app_name = crate::get_app_name();' \
                     "                let app_name = \"$VISIBLE\".to_owned();"
 cambiar flutter/lib/common.dart '  final name = bind.mainGetAppNameSync();' "  final name = '$VISIBLE';"
 cambiar flutter/lib/common.dart '    _appName = bind.mainGetAppNameSync();' "    _appName = '$VISIBLE';"
+cambiar flutter/lib/mobile/pages/home_page.dart '    return Text(bind.mainGetAppNameSync());' "    return Text('$VISIBLE');"
 cambiar src/tray.rs '                "{} {}",
                 crate::get_app_name(),' "                \"{} {}\",
                 \"$VISIBLE\","
