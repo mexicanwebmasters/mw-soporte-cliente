@@ -1,11 +1,15 @@
 ﻿# Genera los íconos de la app a partir del logo transparente de la marca.
-#   powershell -File mw\hacer-iconos.ps1
-# Entrada: mw\assets\icono-fuente.png (PNG con transparencia).
+#   powershell -File mw\hacer-iconos.ps1 -Fuente C:\ruta\logo-transparente.png
+# El logo fuente no se guarda en el repo (puede traer metadatos del autor); los íconos que
+# salen de aquí se dibujan de cero y no llevan metadatos.
 # Salida: icon.png (128), icono-app.png (512), app_icon.ico y tray-icon.ico (16 a 256).
-param([string]$Carpeta = (Join-Path $PSScriptRoot 'assets'))
+param(
+  [Parameter(Mandatory = $true)][string]$Fuente,
+  [string]$Carpeta = (Join-Path $PSScriptRoot 'assets')
+)
 Add-Type -AssemblyName System.Drawing
 
-$fuente = [System.Drawing.Bitmap]::FromFile((Join-Path $Carpeta 'icono-fuente.png'))
+$fuente = [System.Drawing.Bitmap]::FromFile($Fuente)
 
 # Recorte al contenido visible, centrado en un cuadrado con un margen pequeño.
 $minX = $fuente.Width; $minY = $fuente.Height; $maxX = 0; $maxY = 0
