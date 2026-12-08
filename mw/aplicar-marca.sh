@@ -60,6 +60,12 @@ cambiar src/common.rs 'pub fn load_custom_client() {' 'pub fn load_custom_client
             .insert("hide-powered-by-me".to_owned(), "Y".to_owned());
     }'
 
+# 2b. El servidor va integrado en el programa, así que no es el público de RustDesk: quita el aviso
+#     "please set up your own server" y permite calidad de imagen alta.
+cambiar src/common.rs '    crate::get_custom_rendezvous_server(get_option("custom-rendezvous-server")).is_empty()
+}' '    false
+}'
+
 # 3. Fondo con el diseño del sitio en la ventana principal.
 cambiar flutter/lib/desktop/pages/desktop_home_page.dart \
   'color: Theme.of(context).colorScheme.background,' \
@@ -68,6 +74,11 @@ cambiar flutter/lib/desktop/pages/desktop_home_page.dart \
           image: DecorationImage(
               image: AssetImage('assets/mw_fondo.png'), fit: BoxFit.cover),
         ),"
+
+# 3. (cont.) Tarjetas de aviso (como "Instalar") con degradado verde de la marca en vez del rosa.
+cambiar "flutter/lib/desktop/pages/desktop_home_page.dart" '                  Color.fromARGB(255, 226, 66, 188),
+                  Color.fromARGB(255, 244, 114, 124),' '                  Color.fromARGB(255, 20, 83, 45),
+                  Color.fromARGB(255, 37, 211, 102),'
 
 # 3a. Textos propios, bilingües. La app abre en español (ver paso 2) y se puede cambiar a
 #     inglés en Ajustes > Idioma; los demás idiomas usan el texto en inglés.
