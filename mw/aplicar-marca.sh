@@ -65,6 +65,18 @@ cambiar flutter/lib/desktop/pages/desktop_home_page.dart \
               image: AssetImage('assets/mw_fondo.png'), fit: BoxFit.cover),
         ),"
 
+# 3b. "Acerca de": enlaces a nuestro sitio, colores de la marca y aviso de distribución.
+#     Se conservan el copyright de RustDesk y el texto de la licencia (lo pide la AGPL).
+acerca=flutter/lib/desktop/pages/desktop_setting_page.dart
+cambiar "$acerca" "launchUrlString('https://rustdesk.com/privacy.html');" \
+                  "launchUrlString('https://mexicanwebmasters.com/politica-de-privacidad/');"
+cambiar "$acerca" "launchUrlString('https://rustdesk.com');" \
+                  "launchUrlString('https://mexicanwebmasters.com');"
+cambiar "$acerca" 'decoration: const BoxDecoration(color: Color(0xFF2c8cff)),' \
+                  'decoration: const BoxDecoration(color: Color(0xFF14532D)),'
+cambiar "$acerca" "                            translate('Slogan_tip')," \
+"                            'Versión modificada y distribuida por Mexican Webmaster LLC.\\nCódigo fuente: github.com/mexicanwebmasters/mw-soporte-cliente',"
+
 # 4. Logo, ícono y fondo.
 cp mw/assets/logo.png      flutter/assets/logo.png
 cp mw/assets/icon.png      flutter/assets/icon.png
