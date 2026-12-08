@@ -138,7 +138,7 @@ Step "logs"
 $roots = @('C:\Users\*\AppData\Roaming\RustDesk\log',
     'C:\Windows\System32\config\systemprofile\AppData\Roaming\RustDesk\log',
     'C:\Windows\SysWOW64\config\systemprofile\AppData\Roaming\RustDesk\log')
-$files = Get-ChildItem $roots -Recurse -File -ErrorAction SilentlyContinue
+$files = Get-ChildItem $roots -Recurse -File -Force -ErrorAction SilentlyContinue
 $pattern = 'portable|elevat|launcher|Logon|denied|does not match|handshake|ipc connection|CreateProcessWithLogonW|run as system|run_as_system'
 foreach ($f in $files) {
     Write-Output "---- $($f.FullName)"
