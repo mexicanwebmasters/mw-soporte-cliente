@@ -67,9 +67,9 @@ cambiar flutter/lib/desktop/pages/desktop_home_page.dart \
 
 # 3a. Textos de la pantalla principal en español, sin importar el idioma de Windows.
 inicio=flutter/lib/desktop/pages/desktop_home_page.dart
-cambiar "$inicio" 'translate("Your Desktop"),' "'Acceso remoto seguro',"
+cambiar "$inicio" 'translate("Your Desktop"),' "'Acceso Remoto Seguro',"
 cambiar "$inicio" 'translate("desk_tip"),' \
-  "'Nuestro equipo de soporte puede conectarse a tu equipo con este ID y una contraseña de un solo uso.',"
+  "'Nuestro equipo de soporte podrá conectarse a tu equipo con este ID y la contraseña de un solo uso.',"
 
 # 3b. "Acerca de": enlaces a nuestro sitio, colores de la marca y aviso de distribución.
 #     Se conservan el copyright de RustDesk y el texto de la licencia (lo pide la AGPL).
