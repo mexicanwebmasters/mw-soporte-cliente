@@ -146,6 +146,16 @@ cambiar src/lang/en.rs '        ("desk_tip", "Your desktop can be accessed with 
         ("mw_aviso", "Modified version distributed by Mexican Webmaster LLC.\nSource code: github.com/mexicanwebmasters/mw-soporte-cliente"),
         ("desk_tip", "Your desktop can be accessed with this ID and password."),'
 
+# 3a-bis. Ajustes > Idioma: solo Español e Inglés (sin "Predeterminado" ni los demás idiomas).
+ajustes=flutter/lib/desktop/pages/desktop_setting_page.dart
+cambiar "$ajustes" "      List<dynamic> langsList = jsonDecode(data['langs']!);" \
+"      List<dynamic> langsList = jsonDecode(data['langs']!)
+          .where((v) => v[0] == 'es' || v[0] == 'en')
+          .toList();"
+cambiar "$ajustes" "      keys.insert(0, defaultOptionLang);
+      values.insert(0, translate('Default'));" ""
+cambiar "$ajustes" "        currentKey = defaultOptionLang;" "        currentKey = 'es';"
+
 # 3b. "Acerca de": enlaces a nuestro sitio, colores de la marca y aviso de distribución.
 #     Se conservan el copyright de RustDesk y el texto de la licencia (lo pide la AGPL).
 acerca=flutter/lib/desktop/pages/desktop_setting_page.dart
