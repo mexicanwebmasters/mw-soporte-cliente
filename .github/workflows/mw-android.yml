@@ -1,4 +1,4 @@
-# App Android de Mexican Webmasters (uso interno, para conectarse a clientes desde el celular).
+# Apps Android de Mexican Webmasters: la tuya (Admin, se instala aparte) y la de clientes (Google Play).
 # Basado en el trabajo build-rustdesk-android de flutter-build.yml (RustDesk 1.5.4), solo arm64
 # (casi todos los celulares actuales), con la marca aplicada por mw/aplicar-marca.sh en modo android (solo se conecta a otras PCs).
 # Firma: si existen los secretos MW_ANDROID_KEYSTORE y MW_ANDROID_KEY_PASS se firma siempre con la
@@ -25,6 +25,20 @@ jobs:
   build-android:
     needs: [generate-bridge]
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Tu app (se instala aparte, sin Play Store): solo se conecta a otras PCs.
+          - modo: android
+            nombre: MW-Remote-Desktop-Admin
+            artefacto: mw-remote-desktop-admin-android
+            play: false
+          # App para clientes (Google Play): solo recibe soporte.
+          - modo: cliente
+            nombre: MW-Remote-Desktop
+            artefacto: mw-remote-desktop-cliente-android
+            play: true
     steps:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
@@ -55,7 +69,7 @@ jobs:
       - name: Aplicar marca Mexican Webmasters
         shell: bash
         env:
-          MW_MODO: android
+          MW_MODO: ${{ matrix.modo }}
         run: bash mw/aplicar-marca.sh
 
       - name: Install flutter
@@ -150,12 +164,21 @@ jobs:
             echo "Reintento en 90 s..."; sleep 90
           done
           mkdir -p ../salida
-          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ../salida/MW-Remote-Desktop.apk
+          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ../salida/${{ matrix.nombre }}.apk
+          if [ "${{ matrix.play }}" = true ]; then
+            # Paquete para Google Play (Play firma la versión final; esta llave es la de subida).
+            for intento in 1 2 3; do
+              flutter build appbundle --release --target-platform android-arm64 && break
+              [ $intento = 3 ] && exit 1
+              echo "Reintento en 90 s..."; sleep 90
+            done
+            mv build/app/outputs/bundle/release/app-release.aab ../salida/${{ matrix.nombre }}-Play.aab
+          fi
           rm -f android/key.properties
 
       - name: Upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: mw-remote-desktop-android-arm64
-          path: ./salida/MW-Remote-Desktop.apk
+          name: ${{ matrix.artefacto }}
+          path: ./salida
           if-no-files-found: error

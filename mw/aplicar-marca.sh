@@ -190,7 +190,8 @@ cambiar $and/src/main/res/values/strings.xml 'when RustDesk screen sharing' "whe
 k=$and/src/main/kotlin/com/carriez/flutter_hbb
 cambiar $k/MainService.kt 'const val DEFAULT_NOTIFY_TITLE = "RustDesk"' "const val DEFAULT_NOTIFY_TITLE = \"$VISIBLE\""
 cambiar $k/MainService.kt 'val channelName = "RustDesk Service"' "val channelName = \"$VISIBLE\""
-cambiar $and/build.gradle 'applicationId "com.carriez.flutter_hbb"' 'applicationId "com.mexicanwebmasters.remotedesktop"'
+if [ "$MODO" = cliente ]; then ID_ANDROID=com.mexicanwebmasters.soporte; else ID_ANDROID=com.mexicanwebmasters.remotedesktop; fi
+cambiar $and/build.gradle 'applicationId "com.carriez.flutter_hbb"' "applicationId \"$ID_ANDROID\""
 cambiar $and/src/main/res/values/ic_launcher_background.xml '#ffffff' '#0B0C0F'
 cp -r mw/assets/android/. $and/src/main/res/
 
