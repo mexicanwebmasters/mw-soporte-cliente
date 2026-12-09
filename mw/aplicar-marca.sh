@@ -211,6 +211,16 @@ if [ "$MODO" = cliente ]; then
                         gFFI.userModel.userName.value.isEmpty &&
                         bind.mainGetLocalOption(key: "show-scam-warning") != "N"' '                false'
   cambiar $m/server_page.dart '      ? [_DropDownAction()]' '      ? <Widget>[]'
+  # Al abrir la app el servicio arranca solo: el cliente solo acepta el aviso de Android para compartir la pantalla.
+  cambiar $m/server_page.dart '    gFFI.serverModel.checkAndroidPermission();
+  }' '    gFFI.serverModel.checkAndroidPermission();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!gFFI.serverModel.isStart) {
+        await gFFI.serverModel.checkRequestNotificationPermission();
+        await gFFI.serverModel.startService();
+      }
+    });
+  }'
   # Una sola pantalla: Compartir pantalla (sin Chat ni Ajustes) y sin barra de pestañas.
   h=flutter/lib/mobile/pages/home_page.dart
   cambiar $h '      _chatPageTabIndex = _pages.length;
