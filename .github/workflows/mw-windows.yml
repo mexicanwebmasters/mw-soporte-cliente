@@ -22,6 +22,9 @@ jobs:
   build-windows:
     needs: [generate-bridge]
     runs-on: windows-2022
+    permissions:
+      contents: read
+      id-token: write # para entrar a Azure sin contraseñas (OIDC) y firmar
     strategy:
       fail-fast: false
       matrix:
@@ -122,6 +125,27 @@ jobs:
           Remove-Item -Path "usbmmidd_v2\deviceinstaller64.exe", "usbmmidd_v2\deviceinstaller.exe", "usbmmidd_v2\usbmmidd.bat"
           mv -Force .\usbmmidd_v2 ./rustdesk
 
+      # Firma de Microsoft (Azure Artifact Signing) a nombre de Mexican Webmaster LLC.
+      - name: Entrar a Azure (OIDC, sin contraseñas)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Firmar el programa
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: https://eus.codesigning.azure.net/
+          signing-account-name: mexicanwebmasters-firma
+          certificate-profile-name: mw-publico
+          files: ${{ github.workspace }}\rustdesk\${{ matrix.exe }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: MW Remote Desktop
+          description-url: https://mexicanwebmasters.com
+
       - name: Copy Runner.res for the portable packer
         continue-on-error: true
         shell: bash
@@ -139,6 +163,26 @@ jobs:
           popd
           mkdir -p ./salida
           mv ./target/release/rustdesk-portable-packer.exe ./salida/${{ matrix.salida }}
+
+      - name: Firmar el archivo que se descarga
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: https://eus.codesigning.azure.net/
+          signing-account-name: mexicanwebmasters-firma
+          certificate-profile-name: mw-publico
+          files: ${{ github.workspace }}\salida\${{ matrix.salida }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: MW Remote Desktop
+          description-url: https://mexicanwebmasters.com
+
+      - name: Revisar la firma
+        shell: pwsh
+        run: |
+          $f = Get-AuthenticodeSignature ./salida/${{ matrix.salida }}
+          "$($f.Status) - $($f.SignerCertificate.Subject)"
+          if ($f.Status -ne 'Valid') { throw "La firma no es válida: $($f.StatusMessage)" }
 
       - name: Upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
