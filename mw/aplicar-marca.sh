@@ -194,5 +194,29 @@ if [ "$MODO" = cliente ]; then ID_ANDROID=com.mexicanwebmasters.soporte; else ID
 cambiar $and/build.gradle 'applicationId "com.carriez.flutter_hbb"' "applicationId \"$ID_ANDROID\""
 cambiar $and/src/main/res/values/ic_launcher_background.xml '#ffffff' '#0B0C0F'
 cp -r mw/assets/android/. $and/src/main/res/
+# "Acerca de" en el celular: nuestro sitio y nuestra política de privacidad (Google Play revisa que coincidan).
+m=flutter/lib/mobile/pages
+cambiar $m/settings_page.dart $'
+const url = \x27https://rustdesk.com/\x27;' $'
+const url = \x27https://mexicanwebmasters.com/soporte-remoto/\x27;'
+cambiar $m/settings_page.dart "                  child: Text('rustdesk.com'," "                  child: Text('mexicanwebmasters.com',"
+cambiar $m/settings_page.dart "launchUrlString('https://rustdesk.com/privacy.html')" "launchUrlString('https://mexicanwebmasters.com/politica-de-privacidad/#app-mw-remote-desktop')"
+if [ "$MODO" = cliente ]; then
+  # App de clientes: sin el aviso rosa de estafa (solo se conecta a nuestro servidor privado) y sin el
+  # menú de contraseñas (siempre contraseña de un solo uso; el cliente no cambia nada).
+  cambiar $m/server_page.dart '                  if (gFFI.userModel.userName.value.isEmpty &&
+                      bind.mainGetLocalOption(key: "show-scam-warning") !=
+                          "N") {' '                  if (false) {'
+  cambiar $m/server_page.dart '                !serverModel.mediaOk &&
+                        gFFI.userModel.userName.value.isEmpty &&
+                        bind.mainGetLocalOption(key: "show-scam-warning") != "N"' '                false'
+  cambiar $m/server_page.dart '      ? [_DropDownAction()]' '      ? <Widget>[]'
+  # Una sola pantalla: Compartir pantalla (sin Chat ni Ajustes) y sin barra de pestañas.
+  h=flutter/lib/mobile/pages/home_page.dart
+  cambiar $h '      _chatPageTabIndex = _pages.length;
+      _pages.addAll([ChatPage(type: ChatPageType.mobileMain), ServerPage()]);' '      _pages.add(ServerPage());'
+  cambiar $h '    _pages.add(SettingsPage());' ''
+  cambiar $h '          bottomNavigationBar: BottomNavigationBar(' '          bottomNavigationBar: _pages.length < 2 ? null : BottomNavigationBar('
+fi
 
 echo "Marca aplicada ($MODO): $NOMBRE -> $SERVIDOR"
