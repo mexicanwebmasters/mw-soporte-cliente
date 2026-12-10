@@ -246,7 +246,9 @@ if [ "$MODO" = cliente ]; then
                           data: Theme.of(context)
                               .copyWith(dividerColor: Colors.transparent),
                           child: ExpansionTile(
-                            leading: const Icon(Icons.tune),
+                            leading: const Icon(Icons.tune, color: Color(0xFF25D366)),
+                            iconColor: const Color(0xFF25D366),
+                            collapsedIconColor: const Color(0xFF25D366),
                             title: Text(translate("Permissions")),
                             children: const [PermissionChecker()],
                           ),
@@ -258,6 +260,18 @@ if [ "$MODO" = cliente ]; then
                               style: const TextStyle(
                                   fontSize: 11, color: MyTheme.darkGray)),
                         ),'
+  # Verde de la marca como en la PC: tarjetas con borde verde, íconos del ID y contraseña, "Listo" y Permisos.
+  cambiar $m/server_page.dart '          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),' '          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+            side: const BorderSide(color: Color(0xFF25D366), width: 1.5),
+          ),'
+  cambiar $m/server_page.dart '    const Color colorPositive = Colors.green;' '    const Color colorPositive = Color(0xFF25D366);'
+  cambiar $m/server_page.dart '              const Icon(Icons.perm_identity,
+                      color: Colors.grey, size: iconSize)' '              const Icon(Icons.perm_identity,
+                      color: Color(0xFF25D366), size: iconSize)'
+  cambiar $m/server_page.dart '              const Icon(Icons.lock_outline, color: Colors.grey, size: iconSize)' '              const Icon(Icons.lock_outline, color: Color(0xFF25D366), size: iconSize)'
   # Una sola pantalla: Compartir pantalla (sin Chat ni Ajustes) y sin barra de pestañas.
   h=flutter/lib/mobile/pages/home_page.dart
   cambiar $h '      _chatPageTabIndex = _pages.length;
