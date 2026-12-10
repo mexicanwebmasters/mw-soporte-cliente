@@ -221,6 +221,44 @@ if [ "$MODO" = cliente ]; then
       }
     });
   }'
+  # Encabezado como en la PC (logo, título y explicación); permisos en una sección desplegable que se abre
+  # sola mientras falte el control de entrada; aviso de distribución (AGPL) al final.
+  cambiar $m/server_page.dart '                        buildPresetPasswordWarningMobile(),' '                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Image.asset("assets/logo.png", height: 56),
+                                const SizedBox(height: 16),
+                                Text(translate("mw_titulo"),
+                                    style: const TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold)),
+                                const SizedBox(height: 6),
+                                Text(translate("mw_desk_tip"),
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        color: MyTheme.darkGray)),
+                              ]),
+                        ),
+                        buildPresetPasswordWarningMobile(),'
+  cambiar $m/server_page.dart '                        const PermissionChecker(),' '                        Theme(
+                          data: Theme.of(context)
+                              .copyWith(dividerColor: Colors.transparent),
+                          child: ExpansionTile(
+                            key: ValueKey(serverModel.inputOk),
+                            initiallyExpanded: !serverModel.inputOk,
+                            title: Text(translate("Permissions")),
+                            children: const [PermissionChecker()],
+                          ),
+                        ),'
+  cambiar $m/server_page.dart '                        SizedBox.fromSize(size: const Size(0, 15.0)),' '                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(translate("mw_aviso"),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  fontSize: 11, color: MyTheme.darkGray)),
+                        ),'
   # Una sola pantalla: Compartir pantalla (sin Chat ni Ajustes) y sin barra de pestañas.
   h=flutter/lib/mobile/pages/home_page.dart
   cambiar $h '      _chatPageTabIndex = _pages.length;
