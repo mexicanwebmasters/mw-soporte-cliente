@@ -228,7 +228,28 @@ if [ "$MODO" = cliente ]; then
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset("assets/logo_movil.png", height: 110),
+                                Row(children: [
+                                  Image.asset("assets/logo_movil.png",
+                                      height: 64),
+                                  const SizedBox(width: 14),
+                                  const Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text("Mexican",
+                                            style: TextStyle(
+                                                fontSize: 26,
+                                                height: 1.1,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.white)),
+                                        Text("Webmasters",
+                                            style: TextStyle(
+                                                fontSize: 26,
+                                                height: 1.1,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF25D366))),
+                                      ]),
+                                ]),
                                 const SizedBox(height: 16),
                                 Text(translate("mw_titulo"),
                                     style: const TextStyle(
