@@ -228,7 +228,7 @@ if [ "$MODO" = cliente ]; then
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset("assets/logo_movil.png", height: 84),
+                                Image.asset("assets/logo_movil.png", height: 110),
                                 const SizedBox(height: 16),
                                 Text(translate("mw_titulo"),
                                     style: const TextStyle(
