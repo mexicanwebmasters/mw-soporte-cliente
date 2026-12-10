@@ -32,11 +32,13 @@ jobs:
           # Tu app (se instala aparte, sin Play Store): solo se conecta a otras PCs.
           - modo: android
             nombre: MW-Remote-Desktop-Admin
+            visible: MW Remote Desktop
             artefacto: mw-remote-desktop-admin-android
             play: false
           # App para clientes (Google Play): solo recibe soporte.
           - modo: cliente
-            nombre: MW-Remote-Desktop
+            nombre: MW-Remote-Mobile
+            visible: MW Remote Mobile
             artefacto: mw-remote-desktop-cliente-android
             play: true
     steps:
@@ -70,6 +72,7 @@ jobs:
         shell: bash
         env:
           MW_MODO: ${{ matrix.modo }}
+          MW_VISIBLE: ${{ matrix.visible }}
         run: bash mw/aplicar-marca.sh
 
       - name: Install flutter
