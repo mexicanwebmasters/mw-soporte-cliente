@@ -228,7 +228,7 @@ if [ "$MODO" = cliente ]; then
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset("assets/logo.png", height: 72),
+                                Image.asset("assets/logo_movil.png", height: 84),
                                 const SizedBox(height: 16),
                                 Text(translate("mw_titulo"),
                                     style: const TextStyle(
@@ -273,6 +273,7 @@ if [ "$MODO" = cliente ]; then
                       color: Colors.grey, size: iconSize)' '              const Icon(Icons.perm_identity,
                       color: Color(0xFF25D366), size: iconSize)'
   cambiar $m/server_page.dart '              const Icon(Icons.lock_outline, color: Colors.grey, size: iconSize)' '              const Icon(Icons.lock_outline, color: Color(0xFF25D366), size: iconSize)'
+  cp mw/assets/logo_movil.png flutter/assets/logo_movil.png
   # Fondo verde de la marca en toda la pantalla (la misma imagen de la PC).
   cambiar $m/server_page.dart '            builder: (context, serverModel, child) => SingleChildScrollView(' '            builder: (context, serverModel, child) => Container(
                 constraints: const BoxConstraints.expand(),
