@@ -222,7 +222,7 @@ if [ "$MODO" = cliente ]; then
     });
   }'
   # Encabezado como en la PC (logo, título y explicación); permisos en una sección desplegable cerrada (la
-  # sesión empieza solo viendo la pantalla; el cliente activa el control cuando quiera). El aviso de código fuente (AGPL) va en la ficha de Google Play.
+  # sesión empieza solo viendo la pantalla; el cliente activa el control cuando quiera). Abajo solo "Distribuido por Mexican Webmaster LLC."; el código fuente va en la ficha de Play.
   cambiar $m/server_page.dart '                        buildPresetPasswordWarningMobile(),' '                        Padding(
                           padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
                           child: Column(
@@ -273,6 +273,13 @@ if [ "$MODO" = cliente ]; then
                             title: Text(translate("Permissions")),
                             children: const [PermissionChecker()],
                           ),
+                        ),'
+  cambiar $m/server_page.dart '                        SizedBox.fromSize(size: const Size(0, 15.0)),' '                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(translate("mw_aviso").split("\n").first,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  fontSize: 11, color: Colors.white54)),
                         ),'
   # Verde de la marca como en la PC: tarjetas oscuras semitransparentes sobre el fondo, íconos del ID y contraseña, "Listo" y Permisos.
   cambiar $m/server_page.dart '          shape: RoundedRectangleBorder(
