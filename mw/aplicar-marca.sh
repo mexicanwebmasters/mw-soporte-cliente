@@ -230,7 +230,7 @@ if [ "$MODO" = cliente ]; then
                               children: [
                                 Row(children: [
                                   Image.asset("assets/logo_movil.png",
-                                      height: 64),
+                                      height: 54),
                                   const SizedBox(width: 14),
                                   const Column(
                                       crossAxisAlignment:
