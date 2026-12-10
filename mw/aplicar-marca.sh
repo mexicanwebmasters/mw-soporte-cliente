@@ -281,6 +281,51 @@ if [ "$MODO" = cliente ]; then
                               style: const TextStyle(
                                   fontSize: 11, color: Colors.white54)),
                         ),'
+  # Solo ver y controlar (con permiso del cliente): sin audio, cámara, archivos ni portapapeles.
+  man=$and/src/main/AndroidManifest.xml
+  cambiar $man '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />' '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />'
+  cambiar $man '    <uses-permission android:name="android.permission.RECORD_AUDIO" />' '    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" tools:node="remove" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" tools:node="remove" />'
+  cambiar $man 'android:foregroundServiceType="specialUse|mediaProjection|microphone"' 'android:foregroundServiceType="specialUse|mediaProjection"'
+  cambiar $m/server_page.dart '      if (!gFFI.serverModel.isStart) {
+        await gFFI.serverModel.checkRequestNotificationPermission();' '      for (final k in [
+        kOptionEnableFileTransfer,
+        kOptionEnableAudio,
+        kOptionEnableClipboard
+      ]) {
+        await bind.mainSetOption(key: k, value: "N");
+      }
+      if (!gFFI.serverModel.isStart) {
+        await gFFI.serverModel.checkRequestNotificationPermission();'
+  # En Permisos solo quedan Captura de pantalla y Control de entrada.
+  cambiar $m/server_page.dart '          PermissionRow(
+            translate("Transfer file"),' '          if (false) PermissionRow(
+            translate("Transfer file"),'
+  cambiar $m/server_page.dart '          if (isAndroid &&
+              !bind.isDisableSettings() &&
+              !bind.isOutgoingOnly() &&' '          if (false &&
+              isAndroid &&
+              !bind.isDisableSettings() &&
+              !bind.isOutgoingOnly() &&'
+  cambiar $m/server_page.dart '          hasAudioPermission
+              ? PermissionRow(translate("Audio Capture")' '          if (false) hasAudioPermission
+              ? PermissionRow(translate("Audio Capture")'
+  cambiar $m/server_page.dart '          PermissionRow(
+            translate("Enable clipboard"),' '          if (false) PermissionRow(
+            translate("Enable clipboard"),'
+  # Aviso para activar el control: textos cortos y claros.
+  cambiar src/lang/es.rs '        ("Open System Setting", "Configuración del sistema abierto"),' '        ("Open System Setting", "Abrir configuración"),'
+  cambiar src/lang/es.rs '        ("How to get Android input permission?", "¿Cómo obtener el permiso de entrada de Android?"),' '        ("How to get Android input permission?", "Permitir el control"),'
+  cambiar src/lang/es.rs '        ("android_input_permission_tip1", "Para que un dispositivo remoto controle su dispositivo Android a través del ratón o toque, debe permitir que RustDesk use el servicio de \"Accesibilidad\"."),' '        ("android_input_permission_tip1", "Para que nuestro técnico pueda tocar y escribir en tu celular, actívalo una sola vez. Puedes apagarlo cuando quieras."),'
+  cambiar src/lang/es.rs '        ("android_input_permission_tip2", "Vaya a la página de configuración del sistema que se abrirá a continuación, busque y acceda a [Servicios instalados], active el servicio [RustDesk Input]."),' '        ("android_input_permission_tip2", "Toca \"Abrir configuración\", entra a [Aplicaciones instaladas], toca [RustDesk Input] y actívalo."),'
+  cambiar src/lang/en.rs '        ("Open System Setting", "Open system setting"),' '        ("Open System Setting", "Open settings"),'
+  cambiar src/lang/en.rs '        ("android_input_permission_tip1", "In order for a remote device to control your Android device via mouse or touch, you need to allow RustDesk to use the \"Accessibility\" service."),' '        ("android_input_permission_tip1", "So our technician can tap and type on your phone, turn this on once. You can turn it off anytime."),'
+  cambiar src/lang/en.rs '        ("android_input_permission_tip2", "Please go to the next system settings page, find and enter [Installed Services], turn on [RustDesk Input] service."),' '        ("android_input_permission_tip2", "Tap \"Open settings\", go to [Installed apps], tap [RustDesk Input] and turn it on."),'
   # Verde de la marca como en la PC: tarjetas oscuras semitransparentes sobre el fondo, íconos del ID y contraseña, "Listo" y Permisos.
   cambiar $m/server_page.dart '          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(13),
