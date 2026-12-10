@@ -221,8 +221,8 @@ if [ "$MODO" = cliente ]; then
       }
     });
   }'
-  # Encabezado como en la PC (logo, título y explicación); permisos en una sección desplegable que se abre
-  # sola mientras falte el control de entrada; aviso de distribución (AGPL) al final.
+  # Encabezado como en la PC (logo, título y explicación); permisos en una sección desplegable cerrada (la
+  # sesión empieza solo viendo la pantalla; el cliente activa el control cuando quiera); aviso de distribución (AGPL) al final.
   cambiar $m/server_page.dart '                        buildPresetPasswordWarningMobile(),' '                        Padding(
                           padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
                           child: Column(
@@ -246,8 +246,7 @@ if [ "$MODO" = cliente ]; then
                           data: Theme.of(context)
                               .copyWith(dividerColor: Colors.transparent),
                           child: ExpansionTile(
-                            key: ValueKey(serverModel.inputOk),
-                            initiallyExpanded: !serverModel.inputOk,
+                            leading: const Icon(Icons.tune),
                             title: Text(translate("Permissions")),
                             children: const [PermissionChecker()],
                           ),
