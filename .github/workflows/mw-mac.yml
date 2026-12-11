@@ -61,7 +61,10 @@ jobs:
 
       - name: Install build runtime
         run: |
-          brew install llvm create-dmg
+          # En las Mac Intel, brew a veces choca al enlazar python (dependencia de llvm): se sobrescribe.
+          brew install llvm create-dmg || { brew link --overwrite python@3 2>/dev/null; brew link --overwrite $(brew list --formula | grep "^python@") || true; }
+          command -v create-dmg || brew install create-dmg
+          command -v create-dmg && ls "$(brew --prefix llvm)/bin/clang"
           if ! command -v pkg-config &>/dev/null; then brew install pkg-config; fi
 
       - name: Install NASM
@@ -131,7 +134,9 @@ jobs:
         env:
           VCPKG_BINARY_SOURCES: clear
         run: |
-          if ! $VCPKG_ROOT/vcpkg install --x-install-root="$VCPKG_ROOT/installed"; then
+          # Hasta 3 intentos: a veces falla la descarga de alguna librería (p. ej. libyuv).
+          ok=0; for i in 1 2 3; do $VCPKG_ROOT/vcpkg install --x-install-root="$VCPKG_ROOT/installed" && { ok=1; break; }; sleep 30; done
+          if [ $ok != 1 ]; then
             find "${VCPKG_ROOT}/" -name "*.log" | while read -r _1; do echo "$_1:"; cat "$_1"; done
             exit 1
           fi
