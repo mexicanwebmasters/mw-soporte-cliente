@@ -187,7 +187,7 @@ jobs:
           codesign --force --timestamp -s "$IDENTIDAD" "$DMG"
           # Notarizar con Apple y engrapar el resultado al dmg.
           echo "$NOTARY_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/notary.p8"
-          xcrun notarytool submit "$DMG" --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait --timeout 30m --output-format json | tee "$RUNNER_TEMP/notary.json"
+          xcrun notarytool submit "$DMG" --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait --timeout 90m --output-format json | tee "$RUNNER_TEMP/notary.json"
           rm -f "$RUNNER_TEMP/notary.p8"
           grep -Eq '"status" *: *"Accepted"' "$RUNNER_TEMP/notary.json"
           xcrun stapler staple "$DMG"
