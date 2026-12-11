@@ -7,6 +7,10 @@ name: MW Mac
 
 on:
   workflow_dispatch:
+    inputs:
+      solo:
+        description: "Compilar solo una arquitectura (todas, x86_64 o aarch64)"
+        default: todas
 
 env:
   MAC_RUST_VERSION: "1.81"
@@ -32,6 +36,8 @@ jobs:
       matrix:
         arch: [x86_64, aarch64]
         modo: [cliente, tecnico]
+        exclude:
+          - arch: ${{ inputs.solo == 'x86_64' && 'aarch64' || inputs.solo == 'aarch64' && 'x86_64' || 'ninguna' }}
         include:
           - arch: x86_64
             target: x86_64-apple-darwin
@@ -60,11 +66,18 @@ jobs:
         run: bash mw/aplicar-marca.sh
 
       - name: Install build runtime
+        timeout-minutes: 25
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
-          # En las Mac Intel, brew a veces choca al enlazar python (dependencia de llvm): se sobrescribe.
-          brew install llvm create-dmg || { brew link --overwrite python@3 2>/dev/null; brew link --overwrite $(brew list --formula | grep "^python@") || true; }
-          command -v create-dmg || brew install create-dmg
-          command -v create-dmg && ls "$(brew --prefix llvm)/bin/clang"
+          # En Mac Intel brew ya casi no trae paquetes listos y llvm se compila por horas;
+          # alli no hace falta: bindgen usa el libclang de Xcode.
+          if [ "${{ matrix.arch }}" = x86_64 ]; then
+            command -v create-dmg || brew install create-dmg
+          else
+            brew install llvm create-dmg
+          fi
+          command -v create-dmg
           if ! command -v pkg-config &>/dev/null; then brew install pkg-config; fi
 
       - name: Install NASM
