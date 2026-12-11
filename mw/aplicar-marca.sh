@@ -181,6 +181,30 @@ cp mw/assets/app_icon.ico  res/icon.ico
 cp mw/assets/tray-icon.ico res/tray-icon.ico
 cp mw/assets/icon.png      res/icon.png
 
+# 4b. Mac: el paquete se llama como APP_NAME (el código busca /Applications/<APP_NAME>.app),
+#     con nombre visible, identificador propio e ícono de la marca.
+mac=flutter/macos/Runner
+if [ "$MODO" = cliente ]; then ID_MAC=com.mexicanwebmasters.remotedesktop; else ID_MAC=com.mexicanwebmasters.remotedesktop.admin; fi
+cambiar $mac/Configs/AppInfo.xcconfig 'PRODUCT_NAME = RustDesk' "PRODUCT_NAME = $NOMBRE"
+cambiar $mac/Configs/AppInfo.xcconfig 'PRODUCT_BUNDLE_IDENTIFIER = com.carriez.flutterHbb' "PRODUCT_BUNDLE_IDENTIFIER = $ID_MAC"
+cambiar $mac/Info.plist '	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>' "	<key>CFBundleName</key>
+	<string>$VISIBLE</string>
+	<key>CFBundleDisplayName</key>
+	<string>$VISIBLE</string>"
+cambiar $mac/Info.plist '			<string>com.carriez.rustdesk</string>' "			<string>$ID_MAC</string>"
+cambiar $mac/Info.plist '				<string>rustdesk</string>' "				<string>$(echo "$NOMBRE" | tr 'A-Z' 'a-z')</string>"
+cambiar build.py "system2('cp -rf ../target/release/service ./build/macos/Build/Products/Release/RustDesk.app/Contents/MacOS/')" \
+  "system2('cp -rf ../target/release/service ./build/macos/Build/Products/Release/$NOMBRE.app/Contents/MacOS/')"
+if command -v iconutil >/dev/null; then # solo existe en Mac
+  set_ico=$(mktemp -d)/AppIcon.iconset; mkdir -p "$set_ico"
+  for t in 16 32 128 256 512; do
+    sips -z $t $t mw/assets/mac_icon_1024.png --out "$set_ico/icon_${t}x${t}.png" >/dev/null
+    sips -z $((t*2)) $((t*2)) mw/assets/mac_icon_1024.png --out "$set_ico/icon_${t}x${t}@2x.png" >/dev/null
+  done
+  iconutil -c icns "$set_ico" -o $mac/AppIcon.icns && echo "ok  $mac/AppIcon.icns"
+fi
+
 # 5. Android: nombre, íconos e identificador propio (así no choca con la app oficial de RustDesk).
 and=flutter/android/app
 cambiar $and/src/main/AndroidManifest.xml 'android:label="RustDesk"' "android:label=\"$VISIBLE\""
