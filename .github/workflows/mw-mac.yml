@@ -1,8 +1,8 @@
 # MW Remote Desktop para Mac (Intel y Apple Silicon), cliente y Admin.
 # Basado en el trabajo build-for-macOS de flutter-build.yml (RustDesk 1.5.4),
 # con la marca aplicada por mw/aplicar-marca.sh. Se lanza a mano desde la pestaña Actions.
-# Por ahora sale sin firma de Apple: se firma y notariza cuando esté lista la cuenta
-# Apple Developer de Mexican Webmaster LLC.
+# Se firma con el Developer ID de Mexican Webmaster LLC y se notariza con Apple (secretos
+# MACOS_* del repositorio; ver docs/mac-iphone.md en el proyecto).
 name: MW Mac
 
 on:
@@ -149,15 +149,48 @@ jobs:
           ./build.py --flutter --hwcodec --unix-file-copy-paste ${{ matrix.extra-build-args }}
           ls -la "./flutter/build/macos/Build/Products/Release/${{ matrix.app }}.app/Contents/MacOS/"
 
-      - name: Crear dmg
+      - name: Firmar (Developer ID de Mexican Webmaster LLC), crear dmg y notarizar con Apple
+        env:
+          P12_BASE64: ${{ secrets.MACOS_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.MACOS_P12_PASSWORD }}
+          IDENTIDAD: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          NOTARY_KEY_BASE64: ${{ secrets.MACOS_NOTARY_KEY_BASE64 }}
+          NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
         run: |
+          APP="./flutter/build/macos/Build/Products/Release/${{ matrix.app }}.app"
+          DMG="salida/${{ matrix.salida }}-Mac-${{ matrix.arch }}.dmg"
+          mkdir -p salida
+          # Llavero temporal con el certificado (se borra al terminar el trabajo).
+          KC="$RUNNER_TEMP/firma.keychain-db"; KCP="$(openssl rand -hex 16)"
+          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/firma.p12"
+          security create-keychain -p "$KCP" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCP" "$KC"
+          security import "$RUNNER_TEMP/firma.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/firma.p12"
+          security find-identity -v -p codesigning "$KC"
+          # Firma de la app (librerías, servicio y paquete) con el runtime endurecido.
+          bash ./.github/scripts/sign-macos-app.sh "$APP" "$IDENTIDAD" ./flutter/macos/Runner/Release.entitlements
+          # dmg firmado.
           CREATE_DMG="$(readlink -f "$(command -v create-dmg)")"
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
-          mkdir -p salida
           create-dmg --volname "MW Remote Desktop" --icon "${{ matrix.app }}.app" 200 190 --hide-extension "${{ matrix.app }}.app" \
-            --window-size 800 400 --app-drop-link 600 185 \
-            "salida/${{ matrix.salida }}-Mac-${{ matrix.arch }}.dmg" \
-            "./flutter/build/macos/Build/Products/Release/${{ matrix.app }}.app"
+            --window-size 800 400 --app-drop-link 600 185 "$DMG" "$APP"
+          codesign --force --timestamp -s "$IDENTIDAD" "$DMG"
+          # Notarizar con Apple y engrapar el resultado al dmg.
+          echo "$NOTARY_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+          xcrun notarytool submit "$DMG" --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait --timeout 30m --output-format json | tee "$RUNNER_TEMP/notary.json"
+          rm -f "$RUNNER_TEMP/notary.p8"
+          grep -Eq '"status" *: *"Accepted"' "$RUNNER_TEMP/notary.json"
+          xcrun stapler staple "$DMG"
+          spctl -a -t open --context context:primary-signature -vv "$DMG"
+
+      - name: Borrar llavero temporal
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/firma.keychain-db" || true
 
       - name: Subir dmg
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
