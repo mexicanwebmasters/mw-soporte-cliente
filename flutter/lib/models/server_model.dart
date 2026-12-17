@@ -904,6 +904,31 @@ String getLoginDialogTag(int id) {
   return kLoginDialogTag + id.toString();
 }
 
+/// Pasos para activar el control según la marca del celular (MW).
+String mwInputPermissionSteps() {
+  final es = localeName.toLowerCase().startsWith('es');
+  final b = androidBrand;
+  const svc = 'MW Remote Mobile Input';
+  String menu;
+  if (b.contains('samsung')) {
+    menu = es ? 'Aplicaciones instaladas' : 'Installed apps';
+  } else if (b.contains('xiaomi') || b.contains('redmi') || b.contains('poco')) {
+    menu = es ? 'Aplicaciones descargadas' : 'Downloaded apps';
+  } else if (b.contains('oppo') || b.contains('realme') || b.contains('oneplus')) {
+    menu = es ? 'Aplicaciones descargadas' : 'Downloaded apps';
+  } else if (b.contains('huawei') || b.contains('honor')) {
+    menu = es ? 'Aplicaciones descargadas' : 'Downloaded apps';
+  } else if (b.contains('google') || b.contains('pixel') || b.contains('motorola') || b.contains('lenovo')) {
+    menu = es ? 'Apps descargadas' : 'Downloaded apps';
+  } else {
+    menu = es ? 'Apps instaladas o Apps descargadas' : 'Installed apps or Downloaded apps';
+  }
+  if (es) {
+    return 'Toca "Abrir configuración". Si ya ves [$svc], solo actívalo. Si no, entra a [$menu], toca [$svc] y actívalo. Solo se hace una vez en este celular.';
+  }
+  return 'Tap "Open settings". If you see [$svc], just turn it on. If not, go to [$menu], tap [$svc] and turn it on. You only do this once on this phone.';
+}
+
 showInputWarnAlert(FFI ffi) {
   ffi.dialogManager.show((setState, close, context) {
     submit() {
@@ -918,7 +943,7 @@ showInputWarnAlert(FFI ffi) {
         children: [
           Text(translate("android_input_permission_tip1")),
           const SizedBox(height: 10),
-          Text(translate("android_input_permission_tip2")),
+          Text(mwInputPermissionSteps()),
         ],
       ),
       actions: [

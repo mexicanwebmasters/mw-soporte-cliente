@@ -108,6 +108,35 @@ fun startAction(context: Context, action: String) {
     }
 }
 
+// MW: lleva al cliente lo más cerca posible del interruptor de "MW Remote Mobile Input".
+// 1) Pantalla del servicio (Android 11+, si el sistema lo permite).
+// 2) Lista de Accesibilidad con el servicio resaltado (Pixel, Motorola y varias marcas).
+fun openInputServiceSettings(context: Context): Boolean {
+    val comp = android.content.ComponentName(context, InputService::class.java).flattenToString()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        try {
+            context.startActivity(Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS").apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(Intent.EXTRA_COMPONENT_NAME, comp)
+            })
+            return true
+        } catch (e: Exception) {
+            Log.d("MW", "details settings not available: $e")
+        }
+    }
+    return try {
+        val args = android.os.Bundle().apply { putString(":settings:fragment_args_key", comp) }
+        context.startActivity(Intent(ACTION_ACCESSIBILITY_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            putExtra(":settings:fragment_args_key", comp)
+            putExtra(":settings:show_fragment_args", args)
+        })
+        true
+    } catch (e: Exception) {
+        false
+    }
+}
+
 class AudioReader(val bufSize: Int, private val maxFrames: Int) {
     private var currentPos = 0
     private val bufferPool: Array<ByteBuffer>
