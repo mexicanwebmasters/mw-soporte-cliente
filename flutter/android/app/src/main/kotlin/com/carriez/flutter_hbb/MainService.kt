@@ -20,6 +20,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR
@@ -858,7 +859,10 @@ class MainService : Service() {
             .setContentText(translate(DEFAULT_NOTIFY_TEXT))
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
-            .setColor(ContextCompat.getColor(this, R.color.primary))
+            .setColor(ContextCompat.getColor(this, R.color.mw_verde))
+            // En la cortina de notificaciones: el icono teñido de verde MW y el logo completo a color.
+            .setColorized(false)
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.logo_notif))
             .setWhen(System.currentTimeMillis())
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
