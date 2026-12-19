@@ -858,7 +858,7 @@ class MainService : Service() {
             .setContentText(translate(DEFAULT_NOTIFY_TEXT))
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
-            .setColor(ContextCompat.getColor(this, R.color.mw_verde))
+            .setColor(ContextCompat.getColor(this, R.color.primary))
             .setWhen(System.currentTimeMillis())
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
