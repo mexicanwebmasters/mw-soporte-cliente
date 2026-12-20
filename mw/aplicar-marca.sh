@@ -180,6 +180,11 @@ cp mw/assets/app_icon.ico  flutter/windows/runner/resources/app_icon.ico
 cp mw/assets/app_icon.ico  res/icon.ico
 cp mw/assets/tray-icon.ico res/tray-icon.ico
 cp mw/assets/icon.png      res/icon.png
+# Admin (técnico): ícono propio del Centro de Operaciones en el .exe, el instalador y los accesos.
+if [ "$MODO" = tecnico ] && [ -f mw/assets/admin_icon.ico ]; then
+  cp mw/assets/admin_icon.ico flutter/windows/runner/resources/app_icon.ico
+  cp mw/assets/admin_icon.ico res/icon.ico
+fi
 
 # 4b. Mac: el paquete se llama como APP_NAME (el código busca /Applications/<APP_NAME>.app),
 #     con nombre visible, identificador propio e ícono de la marca.
@@ -198,9 +203,11 @@ cambiar build.py "system2('cp -rf ../target/release/service ./build/macos/Build/
   "system2('cp -rf ../target/release/service ./build/macos/Build/Products/Release/$NOMBRE.app/Contents/MacOS/')"
 if command -v iconutil >/dev/null; then # solo existe en Mac
   set_ico=$(mktemp -d)/AppIcon.iconset; mkdir -p "$set_ico"
+  ICONO_MAC=mw/assets/mac_icon_1024.png
+  if [ "$MODO" = tecnico ] && [ -f mw/assets/admin_mac_icon_1024.png ]; then ICONO_MAC=mw/assets/admin_mac_icon_1024.png; fi
   for t in 16 32 128 256 512; do
-    sips -z $t $t mw/assets/mac_icon_1024.png --out "$set_ico/icon_${t}x${t}.png" >/dev/null
-    sips -z $((t*2)) $((t*2)) mw/assets/mac_icon_1024.png --out "$set_ico/icon_${t}x${t}@2x.png" >/dev/null
+    sips -z $t $t "$ICONO_MAC" --out "$set_ico/icon_${t}x${t}.png" >/dev/null
+    sips -z $((t*2)) $((t*2)) "$ICONO_MAC" --out "$set_ico/icon_${t}x${t}@2x.png" >/dev/null
   done
   iconutil -c icns "$set_ico" -o $mac/AppIcon.icns && echo "ok  $mac/AppIcon.icns"
 fi
@@ -216,8 +223,11 @@ cambiar $k/MainService.kt 'const val DEFAULT_NOTIFY_TITLE = "RustDesk"' "const v
 cambiar $k/MainService.kt 'val channelName = "RustDesk Service"' "val channelName = \"$VISIBLE\""
 if [ "$MODO" = cliente ]; then ID_ANDROID=com.mexicanwebmasters.soporte; else ID_ANDROID=com.mexicanwebmasters.remotedesktop; fi
 cambiar $and/build.gradle 'applicationId "com.carriez.flutter_hbb"' "applicationId \"$ID_ANDROID\""
-cambiar $and/src/main/res/values/ic_launcher_background.xml '#ffffff' '#0B0C0F'
+if [ "$MODO" = android ]; then FONDO_ICONO='#000000'; else FONDO_ICONO='#0B0C0F'; fi
+cambiar $and/src/main/res/values/ic_launcher_background.xml '#ffffff' "$FONDO_ICONO"
 cp -r mw/assets/android/. $and/src/main/res/
+# Admin del celular: ícono del Centro de Operaciones (cabe completo en el círculo del celular).
+if [ "$MODO" = android ] && [ -d mw/assets/admin_android ]; then cp -r mw/assets/admin_android/. $and/src/main/res/; fi
 # "Acerca de" en el celular: nuestro sitio y nuestra política de privacidad (Google Play revisa que coincidan).
 m=flutter/lib/mobile/pages
 cambiar $m/settings_page.dart $'
